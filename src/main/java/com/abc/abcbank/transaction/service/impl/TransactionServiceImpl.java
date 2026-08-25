@@ -3,24 +3,34 @@ package com.abc.abcbank.transaction.service.impl;
 import com.abc.abcbank.account.entity.Account;
 import com.abc.abcbank.account.repo.AccountRepository;
 import com.abc.abcbank.auth_users.entity.User;
+import com.abc.abcbank.auth_users.service.UserService;
 import com.abc.abcbank.enums.TransactionStatus;
 import com.abc.abcbank.enums.TransactionType;
+import com.abc.abcbank.exceptions.BadRequestException;
 import com.abc.abcbank.exceptions.InsufficientBalanceException;
 import com.abc.abcbank.exceptions.InvalidTransactionException;
 import com.abc.abcbank.exceptions.NotFoundException;
 import com.abc.abcbank.notification.dto.NotificationDTO;
 import com.abc.abcbank.notification.service.NotificationService;
 import com.abc.abcbank.response.Response;
+import com.abc.abcbank.transaction.dto.TransactionDTO;
 import com.abc.abcbank.transaction.dto.TransactionRequest;
 import com.abc.abcbank.transaction.entity.Transaction;
 import com.abc.abcbank.transaction.repo.TransactionRepo;
 import com.abc.abcbank.transaction.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -31,6 +41,8 @@ public class TransactionServiceImpl implements TransactionService {
     private final TransactionRepo transactionRepo;
     private final AccountRepository accountRepository;
     private final NotificationService notificationService;
+    private final UserService userService;
+    private final ModelMapper modelMapper;
 
     @Override
     @Transactional
@@ -56,6 +68,38 @@ public class TransactionServiceImpl implements TransactionService {
         return Response.builder()
                 .statusCode(200)
                 .message("Transaction successful")
+                .build();
+    }
+
+    @Override
+    public Response<List<TransactionDTO>> getTransactionForMyAccount(String accountNumber, int page, int size) {
+        User user = userService.getCurrentLoggedInUser();
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new NotFoundException("Account not found"));
+
+        // Check if account belongs to user or not
+        if (!account.getUser().getId().equals(user.getId())) {
+            throw new BadRequestException("Account doesn't belong to user");
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
+        Page<Transaction> transactions = transactionRepo.findByAccount_AccountNumber(accountNumber, pageable);
+
+        List<TransactionDTO> transactionDTOS = transactions.getContent()
+                .stream()
+                .map(transaction -> modelMapper.map(transaction, TransactionDTO.class))
+                .toList();
+
+        return Response.<List<TransactionDTO>>builder()
+                .statusCode(HttpStatus.OK.value())
+                .message("Transactions retrieved")
+                .data(transactionDTOS)
+                .meta(Map.of(
+                        "currentPage", transactions.getNumber(),
+                        "totalItems", transactions.getTotalElements(),
+                        "totalPages", transactions.getTotalPages(),
+                        "pageSize", transactions.getSize()
+                ))
                 .build();
     }
 
