@@ -29,7 +29,7 @@ public class TransactionDTO {
     private String description;
     private TransactionStatus status;
 
-    @JsonBackReference
+    @JsonBackReference // this will not be added to the TransactionDTO
     private AccountDTO account;
 
     private String sourceAccount;

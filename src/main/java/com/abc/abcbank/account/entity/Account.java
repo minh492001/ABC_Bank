@@ -31,7 +31,7 @@ public class Account {
     @Column(nullable = false, unique = true, length = 15)
     private String accountNumber;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(nullable = false, precision = 19, scale = 0)
     private BigDecimal balance = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
