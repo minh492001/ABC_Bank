@@ -57,4 +57,10 @@ public class AuditorServiceImpl implements AuditorService {
                 .map(transaction -> modelMapper.map(transaction, TransactionDTO.class))
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public Optional<TransactionDTO> findTransactionById(Long transactionId) {
+        return transactionRepo.findById(transactionId)
+                .map(transaction -> modelMapper.map(transaction, TransactionDTO.class));
+    }
 }

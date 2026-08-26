@@ -14,4 +14,5 @@ public interface AuditorService {
     Optional<UserDTO> findUserByEmail(String email);
     Optional<AccountDTO> findAccountDetailsByAccountNumber(String accountNumber);
     List<TransactionDTO> findTransactionsByAccountNumber(String accountNumber);
+    Optional<TransactionDTO> findTransactionById(Long transactionId);
 }

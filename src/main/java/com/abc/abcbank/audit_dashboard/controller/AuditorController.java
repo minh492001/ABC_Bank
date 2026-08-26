@@ -55,4 +55,12 @@ public class AuditorController {
 
         return ResponseEntity.ok(transactionDTOList);
     }
+
+    @GetMapping("/transactions/by-id")
+    public ResponseEntity<TransactionDTO> getTransactionById(@RequestParam Long id) {
+        Optional<TransactionDTO> transactionDTO = auditorService.findTransactionById(id);
+
+        return transactionDTO.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+    }
 }
