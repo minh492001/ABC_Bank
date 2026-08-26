@@ -3,6 +3,7 @@ package com.abc.abcbank.audit_dashboard.controller;
 import com.abc.abcbank.account.dto.AccountDTO;
 import com.abc.abcbank.audit_dashboard.service.AuditorService;
 import com.abc.abcbank.auth_users.dto.UserDTO;
+import com.abc.abcbank.transaction.dto.TransactionDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -42,5 +44,15 @@ public class AuditorController {
 
         return accountDTO.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+    }
+
+    @GetMapping("/transactions/by-account")
+    public ResponseEntity<List<TransactionDTO>> getTransactionsByAccountNumber(@RequestParam String accountNumber) {
+        List<TransactionDTO> transactionDTOList = auditorService.findTransactionsByAccountNumber(accountNumber);
+        if (transactionDTOList.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(transactionDTOList);
     }
 }
