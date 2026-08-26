@@ -1,5 +1,6 @@
 package com.abc.abcbank.audit_dashboard.controller;
 
+import com.abc.abcbank.account.dto.AccountDTO;
 import com.abc.abcbank.audit_dashboard.service.AuditorService;
 import com.abc.abcbank.auth_users.dto.UserDTO;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,14 @@ public class AuditorController {
         Optional<UserDTO> userDTO = auditorService.findUserByEmail(email);
 
         return userDTO.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+    }
+
+    @GetMapping("/accounts")
+    public ResponseEntity<AccountDTO> findAccountDetailsByAccountNumber(@RequestParam String accountNumber) {
+        Optional<AccountDTO> accountDTO = auditorService.findAccountDetailsByAccountNumber(accountNumber);
+
+        return accountDTO.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 }

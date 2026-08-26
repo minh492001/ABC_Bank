@@ -1,5 +1,6 @@
 package com.abc.abcbank.audit_dashboard.service.impl;
 
+import com.abc.abcbank.account.dto.AccountDTO;
 import com.abc.abcbank.account.repo.AccountRepository;
 import com.abc.abcbank.audit_dashboard.service.AuditorService;
 import com.abc.abcbank.auth_users.dto.UserDTO;
@@ -38,5 +39,11 @@ public class AuditorServiceImpl implements AuditorService {
     public Optional<UserDTO> findUserByEmail(String email) {
         return userRepository.findByEmail(email)
                 .map(user -> modelMapper.map(user, UserDTO.class));
+    }
+
+    @Override
+    public Optional<AccountDTO> findAccountDetailsByAccountNumber(String accountNumber) {
+        return accountRepository.findByAccountNumber(accountNumber)
+                .map(account -> modelMapper.map(account, AccountDTO.class));
     }
 }
