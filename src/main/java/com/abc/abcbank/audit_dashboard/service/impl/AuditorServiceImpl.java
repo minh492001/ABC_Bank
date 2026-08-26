@@ -1,0 +1,32 @@
+package com.abc.abcbank.audit_dashboard.service.impl;
+
+import com.abc.abcbank.account.repo.AccountRepository;
+import com.abc.abcbank.audit_dashboard.service.AuditorService;
+import com.abc.abcbank.auth_users.repo.UserRepository;
+import com.abc.abcbank.transaction.repo.TransactionRepo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+public class AuditorServiceImpl implements AuditorService {
+
+    private final UserRepository userRepository;
+    private final AccountRepository accountRepository;
+    private final TransactionRepo transactionRepo;
+
+    @Override
+    public Map<String, Long> getSystemTotals() {
+        long totalUsers = userRepository.count();
+        long totalAccounts = accountRepository.count();
+        long totalTransactions = transactionRepo.count();
+
+        return Map.of(
+                "totalUsers", totalUsers,
+                "totalAccounts", totalAccounts,
+                "totalTransactions", totalTransactions
+        );
+    }
+}
