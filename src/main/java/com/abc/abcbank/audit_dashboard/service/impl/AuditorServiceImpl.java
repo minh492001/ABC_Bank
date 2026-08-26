@@ -5,13 +5,16 @@ import com.abc.abcbank.account.repo.AccountRepository;
 import com.abc.abcbank.audit_dashboard.service.AuditorService;
 import com.abc.abcbank.auth_users.dto.UserDTO;
 import com.abc.abcbank.auth_users.repo.UserRepository;
+import com.abc.abcbank.transaction.dto.TransactionDTO;
 import com.abc.abcbank.transaction.repo.TransactionRepo;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -45,5 +48,13 @@ public class AuditorServiceImpl implements AuditorService {
     public Optional<AccountDTO> findAccountDetailsByAccountNumber(String accountNumber) {
         return accountRepository.findByAccountNumber(accountNumber)
                 .map(account -> modelMapper.map(account, AccountDTO.class));
+    }
+
+    @Override
+    public List<TransactionDTO> findTransactionsByAccountNumber(String accountNumber) {
+        return transactionRepo.findByAccount_AccountNumber(accountNumber)
+                .stream()
+                .map(transaction -> modelMapper.map(transaction, TransactionDTO.class))
+                .collect(Collectors.toList());
     }
 }
