@@ -5,6 +5,7 @@ import com.abc.abcbank.auth_users.dto.UserDTO;
 import com.abc.abcbank.auth_users.entity.User;
 import com.abc.abcbank.auth_users.repo.UserRepository;
 import com.abc.abcbank.auth_users.service.UserService;
+import com.abc.abcbank.aws.S3Service;
 import com.abc.abcbank.exceptions.BadRequestException;
 import com.abc.abcbank.exceptions.NotFoundException;
 import com.abc.abcbank.notification.dto.NotificationDTO;
@@ -40,8 +41,10 @@ public class UserServiceImpl implements UserService {
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
+    private final S3Service s3Service;
 
-    private final String uploadDir = "uploads/profile-pictures/";
+//    private final String uploadDir = "uploads/profile-pictures/";
+    private final String uploadDir = "D:/MinMin/Courses/Udemy_Courses/Fintech App/ABC_Bank_React/public/profile-picture/";
 
     @Override
     public User getCurrentLoggedInUser() {
@@ -141,7 +144,9 @@ public class UserServiceImpl implements UserService {
             String newFileName = UUID.randomUUID() + fileExtension;
             Path filePath = uploadPath.resolve(newFileName);
             Files.copy(file.getInputStream(), filePath);
-            String fileUrl = uploadDir + newFileName;
+
+//            String fileUrl = uploadDir + newFileName;
+            String fileUrl =  "profile-picture/" + newFileName;
 
             user.setProfilePictureUrl(fileUrl);
             userRepository.save(user);
@@ -153,6 +158,28 @@ public class UserServiceImpl implements UserService {
                     .build();
         }
         catch (IOException e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Response<?> uploadProfilePictureToS3 (MultipartFile file) {
+        User user = getCurrentLoggedInUser();
+
+        try {
+            if (user.getProfilePictureUrl() != null && !user.getProfilePictureUrl().isEmpty()) {
+                s3Service.deleteFile(user.getProfilePictureUrl());
+            }
+            String s3Url = s3Service.uploadFile(file, "profile-pictures");
+            user.setProfilePictureUrl(s3Url);
+            userRepository.save(user);
+
+            return Response.builder()
+                    .statusCode(HttpStatus.OK.value())
+                    .message("Profile picture uploaded successfully")
+                    .data(s3Url)
+                    .build();
+        } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
     }
