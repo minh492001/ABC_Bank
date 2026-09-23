@@ -222,7 +222,7 @@ public class AuthServiceImpl implements AuthService {
         NotificationDTO confirmationEmail = NotificationDTO.builder()
                 .recipient(user.getEmail())
                 .subject("Password Updated Successfully")
-                .templateName("password-update-confirmation")
+                .templateName("password-update-confirm")
                 .templateVariables(templateVariables)
                 .build();
 
