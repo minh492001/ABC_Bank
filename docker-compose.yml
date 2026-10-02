@@ -1,0 +1,14 @@
+# Define the services (containers)
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8090:8090"
+    # Set the restart policy for the container. `unless-stopped` will restart the container
+    # unless it is explicitly stopped.
+    restart: unless-stopped
+    # Pass environment variables to the container from a file named .env.
+    env_file:
+      - .env
