@@ -1,0 +1,56 @@
+# ==========================================
+# 1. Version Control & Git
+# ==========================================
+.git
+.gitignore
+.gitattributes
+
+# ==========================================
+# 2. Build Output & Temporary Files
+# ==========================================
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# ==========================================
+# 3. Security & Environment Secrets
+# ==========================================
+.env
+*.env
+*.pem
+*.key
+*.p12
+
+# ==========================================
+# 4. IDEs & Editors Settings
+# ==========================================
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.settings/
+.classpath
+.project
+.factorypath
+
+# VS Code
+.vscode/
+
+# MacOS & Windows OS junk files
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# 5. Docker & Documentation
+# ==========================================
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+README.md
+*.md
