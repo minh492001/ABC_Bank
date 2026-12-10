@@ -24,13 +24,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -42,9 +38,6 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
     private final S3Service s3Service;
-
-//    private final String uploadDir = "uploads/profile-pictures/";
-    private final String uploadDir = "D:/MinMin/Courses/Udemy_Courses/Fintech App/ABC_Bank_React/public/profile-picture/";
 
     @Override
     public User getCurrentLoggedInUser() {
@@ -120,47 +113,47 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
-    @Override
-    public Response<?> uploadProfilePicture(MultipartFile file) {
-        User user = getCurrentLoggedInUser();
-        try {
-            Path uploadPath = Paths.get(uploadDir);
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-
-            if (user.getProfilePictureUrl() != null && !user.getProfilePictureUrl().isEmpty()) {
-                Path oldFile = Paths.get(user.getProfilePictureUrl());
-                if (Files.exists(oldFile)) {
-                    Files.delete(oldFile);
-                }
-            }
-            // Generate a unique file name to avoid conflicts
-            String originalFileName = file.getOriginalFilename();
-            String fileExtension = "";
-            if (originalFileName != null && originalFileName.contains(".")) {
-                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
-            }
-            String newFileName = UUID.randomUUID() + fileExtension;
-            Path filePath = uploadPath.resolve(newFileName);
-            Files.copy(file.getInputStream(), filePath);
-
-//            String fileUrl = uploadDir + newFileName;
-            String fileUrl =  "profile-picture/" + newFileName;
-
-            user.setProfilePictureUrl(fileUrl);
-            userRepository.save(user);
-
-            return Response.builder()
-                    .statusCode(HttpStatus.OK.value())
-                    .message("Profile picture uploaded successfully")
-                    .data(fileUrl)
-                    .build();
-        }
-        catch (IOException e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
+//    @Override
+//    public Response<?> uploadProfilePicture(MultipartFile file) {
+//        User user = getCurrentLoggedInUser();
+//        try {
+//            Path uploadPath = Paths.get(uploadDir);
+//            if (!Files.exists(uploadPath)) {
+//                Files.createDirectories(uploadPath);
+//            }
+//
+//            if (user.getProfilePictureUrl() != null && !user.getProfilePictureUrl().isEmpty()) {
+//                Path oldFile = Paths.get(user.getProfilePictureUrl());
+//                if (Files.exists(oldFile)) {
+//                    Files.delete(oldFile);
+//                }
+//            }
+//            // Generate a unique file name to avoid conflicts
+//            String originalFileName = file.getOriginalFilename();
+//            String fileExtension = "";
+//            if (originalFileName != null && originalFileName.contains(".")) {
+//                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+//            }
+//            String newFileName = UUID.randomUUID() + fileExtension;
+//            Path filePath = uploadPath.resolve(newFileName);
+//            Files.copy(file.getInputStream(), filePath);
+//
+////            String fileUrl = uploadDir + newFileName;
+//            String fileUrl =  "profile-picture/" + newFileName;
+//
+//            user.setProfilePictureUrl(fileUrl);
+//            userRepository.save(user);
+//
+//            return Response.builder()
+//                    .statusCode(HttpStatus.OK.value())
+//                    .message("Profile picture uploaded successfully")
+//                    .data(fileUrl)
+//                    .build();
+//        }
+//        catch (IOException e) {
+//            throw new RuntimeException(e.getMessage());
+//        }
+//    }
 
     @Override
     public Response<?> uploadProfilePictureToS3 (MultipartFile file) {
