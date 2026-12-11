@@ -2,8 +2,8 @@ name: Deploy to EC2
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'v*'
 
 jobs:
   deploy:
@@ -22,15 +22,3 @@ jobs:
             cd /home/ec2-user/projects/ABC_Bank
             git pull origin main
             docker-compose up --build -d
-
-
-
-
-
-
-
-
-
-
-
-
