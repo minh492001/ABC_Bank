@@ -18,8 +18,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ec2-user
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            docker stop $(docker ps -q --filter "ancestor=abc_bank-app")
+          script:
             cd /home/ec2-user/projects/ABC_Bank
             git pull origin main
             docker-compose up --build -d
