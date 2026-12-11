@@ -2,8 +2,8 @@ name: Deploy to EC2
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'v*'
 
 jobs:
   deploy:
@@ -18,20 +18,8 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ec2-user
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script:
+          script: |
             docker stop $(docker ps -q --filter "ancestor=abc_bank-app")
             cd /home/ec2-user/projects/ABC_Bank
             git pull origin main
             docker-compose up --build -d
-
-
-
-
-
-
-
-
-
-
-
-
